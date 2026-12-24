@@ -32,6 +32,7 @@ require (
 )
 
 require (
+	github.com/mmcloughlin/geohash v0.10.0
 	go.mongodb.org/mongo-driver v1.13.1
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.73.0
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0

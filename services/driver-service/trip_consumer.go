@@ -24,22 +24,6 @@ func NewTripConsumer(rabbitmq *messaging.RabbitMQ, service *Service) *tripConsum
 	}
 }
 
-func (s *Service) FindAvailableDrivers(packageType string) []string {
-	var matchingDrivers []string
-
-	for _, driver := range s.drivers {
-		if driver.Driver.PackageSlug == packageType {
-			matchingDrivers = append(matchingDrivers, driver.Driver.Id)
-		}
-	}
-
-	if len(matchingDrivers) == 0 {
-		return []string{}
-	}
-
-	return matchingDrivers
-}
-
 func (c *tripConsumer) Listen() error {
 	return c.rabbitmq.ConsumeMessages(messaging.FindAvailableDriversQueue, func(ctx context.Context, msg amqp091.Delivery) error {
 		var tripEvent contracts.AmqpMessage
