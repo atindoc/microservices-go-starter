@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log"
 	math "math/rand/v2"
 	"sync"
 
@@ -28,9 +29,14 @@ func NewService() *Service {
 	}
 }
 
-// TODO: Register and unregister method
 func (s *Service) FindAvailableDrivers(packageType string) []string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
 	var matchingDrivers []string
+
+	log.Printf("乘客请求的车型是: %q", packageType)
+	log.Printf("当前在线司机数量: %d", len(s.drivers))
 
 	for _, driver := range s.drivers {
 		if driver.Driver.PackageSlug == packageType {
@@ -71,6 +77,13 @@ func (s *Service) RegisterDriver(driverId string, packageSlug string) (*pb.Drive
 		Driver: driver,
 	})
 
+	log.Printf(
+		"司机注册成功: ID = %s, 车型 = %q, 当前在线司机人数 = %d",
+		driver.Id,
+		driver.PackageSlug,
+		len(s.drivers),
+	)
+
 	return driver, nil
 }
 
@@ -81,6 +94,8 @@ func (s *Service) unregisterDriver(driverId string) {
 	for i, driver := range s.drivers {
 		if driver.Driver.Id == driverId {
 			s.drivers = append(s.drivers[:i], s.drivers[i+1:]...)
+
+			return
 		}
 	}
 }
